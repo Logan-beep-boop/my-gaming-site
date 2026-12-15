@@ -756,7 +756,10 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
-
+auth.onAuthStateChanged(user => {
+  document.getElementById("authGate").style.display =
+    user ? "none" : "flex";
+});
 function signInUser() {
   const email = document.getElementById("authEmail").value;
   const password = document.getElementById("authPassword").value;
@@ -777,10 +780,6 @@ function createUser() {
     });
 }
 
-auth.onAuthStateChanged(user => {
-  document.getElementById("authGate").style.display =
-    user ? "none" : "flex";
-});
 </script>
 </body>
 </html>
