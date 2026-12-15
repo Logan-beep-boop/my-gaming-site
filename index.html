@@ -1,1 +1,708 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#000000"/><meta name="description" content="Fluid Host for Win32"/><title>Loop Component</title><script defer="defer" src="./static/js/main.d51c2052.js"></script><link href="./static/css/main.c47195de.css" rel="stylesheet"></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="animatedSplashScreen" hidden></div><div id="fluidElement"></div></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY GAMING SITE</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  overflow: hidden;
+  background: #0879d1;
+  color: #222;
+}
+
+#desktop {
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, #0879d1, #1645a5, #071c65);
+  padding: 15px;
+  position: relative;
+  overflow: hidden;
+}
+
+.icons {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100px;
+}
+
+.desktop-icon {
+  width: 90px;
+  min-height: 75px;
+  color: white;
+  text-align: center;
+  cursor: pointer;
+  padding: 7px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-shadow: 1px 1px 3px #222;
+}
+
+.desktop-icon:hover {
+  background: #ffffff35;
+}
+
+.desktop-icon span {
+  display: block;
+  font-size: 30px;
+  margin-bottom: 5px;
+}
+
+#taskbar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 52px;
+  background: #eaf3f9e8;
+  backdrop-filter: blur(15px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 10000;
+  padding: 0 12px;
+}
+
+.task-button {
+  border: 0;
+  background: transparent;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.task-button:hover {
+  background: #cbddeb;
+}
+
+#taskbarApps {
+  display: flex;
+  gap: 5px;
+}
+
+#clock {
+  position: absolute;
+  right: 15px;
+  font-size: 12px;
+  text-align: right;
+}
+
+#startMenu {
+  display: none;
+  position: absolute;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 330px;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: #f3f6faee;
+  backdrop-filter: blur(20px);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 8px 30px #0005;
+  z-index: 9999;
+}
+
+#startMenu h3 {
+  margin-top: 0;
+}
+
+#startSearch {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.app-button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.app-button:hover {
+  background: #dce8f5;
+}
+
+.window {
+  position: absolute;
+  top: 90px;
+  left: 150px;
+  width: 440px;
+  height: 350px;
+  max-width: calc(100vw - 20px);
+  max-height: calc(100vh - 75px);
+  background: #f8f9fc;
+  border-radius: 10px;
+  box-shadow: 0 8px 30px #0006;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.titlebar {
+  height: 42px;
+  min-height: 42px;
+  background: #e8edf5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 12px;
+  cursor: move;
+  user-select: none;
+}
+
+.titlebar-buttons {
+  display: flex;
+  height: 100%;
+}
+
+.titlebar-buttons button {
+  border: 0;
+  width: 42px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.titlebar-buttons button:hover {
+  background: #d0d9e5;
+}
+
+.titlebar-buttons .close-button:hover {
+  background: #e81123;
+  color: white;
+}
+
+.window-content {
+  padding: 18px;
+  overflow: auto;
+  flex: 1;
+}
+
+.game-card {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  padding: 15px;
+  margin: 9px 0;
+}
+
+textarea {
+  width: 100%;
+  min-height: 190px;
+  resize: vertical;
+  padding: 10px;
+  font-family: inherit;
+}
+
+.calc-display {
+  width: 100%;
+  padding: 14px;
+  font-size: 25px;
+  text-align: right;
+  margin-bottom: 10px;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.calc-grid button {
+  padding: 15px;
+  font-size: 18px;
+  border: 0;
+  border-radius: 7px;
+  background: #e0e7f0;
+  cursor: pointer;
+}
+
+.calc-grid button:hover {
+  background: #c8d8eb;
+}
+
+.action-button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: #1675d1;
+  color: white;
+  cursor: pointer;
+  margin: 5px 3px;
+}
+
+body.dark-mode .window-content {
+  background: #222;
+  color: white;
+}
+
+body.dark-mode .titlebar {
+  background: #333;
+  color: white;
+}
+
+body.dark-mode .game-card {
+  background: #444;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div id="desktop">
+
+  <div class="icons">
+    <div class="desktop-icon" onclick="openApp('games')">
+      <span>🎮</span>Games
+    </div>
+
+    <div class="desktop-icon" onclick="openApp('notepad')">
+      <span>📝</span>Notepad
+    </div>
+
+    <div class="desktop-icon" onclick="openApp('calculator')">
+      <span>🧮</span>Calculator
+    </div>
+
+    <div class="desktop-icon" onclick="openApp('files')">
+      <span>📁</span>File Explorer
+    </div>
+
+    <div class="desktop-icon" onclick="openApp('settings')">
+      <span>⚙️</span>Settings
+    </div>
+  </div>
+
+  <div id="startMenu">
+    <h3>Start</h3>
+    <input id="startSearch" placeholder="Search apps..."
+      oninput="filterApps()">
+
+    <div class="apps" id="appList">
+      <button class="app-button" data-name="games"
+        onclick="openApp('games')">🎮 Games</button>
+
+      <button class="app-button" data-name="notepad"
+        onclick="openApp('notepad')">📝 Notepad</button>
+
+      <button class="app-button" data-name="calculator"
+        onclick="openApp('calculator')">🧮 Calculator</button>
+
+      <button class="app-button" data-name="files"
+        onclick="openApp('files')">📁 File Explorer</button>
+
+      <button class="app-button" data-name="settings"
+        onclick="openApp('settings')">⚙️ Settings</button>
+    </div>
+  </div>
+
+  <div id="windows"></div>
+
+  <div id="taskbar">
+    <button class="task-button" onclick="toggleStart()">⊞</button>
+    <div id="taskbarApps"></div>
+    <button class="task-button" onclick="fullScreen()">⛶</button>
+    <div id="clock"></div>
+  </div>
+
+</div>
+
+<script>
+let topZ = 20;
+
+const appInfo = {
+
+  games: {
+    title: "🎮 Games",
+    html: `
+      <h2>Click Challenge</h2>
+      <p>Click the button 10 times to win!</p>
+      <h3 id="gameScore">Score: 0 / 10</h3>
+      <button class="action-button" onclick="gameClick()">
+        CLICK ME!
+      </button>
+      <button class="action-button" onclick="resetGame()">
+        Reset
+      </button>
+      <p id="gameMessage"></p>
+    `
+  },
+
+  notepad: {
+    title: "📝 Notepad",
+    html: `
+      <h2>My Notes</h2>
+      <textarea id="notes"
+        placeholder="Start typing your notes here..."
+        oninput="saveNotes()"></textarea>
+      <p id="saveStatus">Your notes save automatically.</p>
+      <button class="action-button" onclick="clearNotes()">
+        Clear Notes
+      </button>
+    `
+  },
+
+  calculator: {
+    title: "🧮 Calculator",
+    html: `
+      <input id="calcDisplay" class="calc-display"
+        value="0" readonly>
+
+      <div class="calc-grid">
+        <button onclick="calcClear()">C</button>
+        <button onclick="calcPress('/')">÷</button>
+        <button onclick="calcPress('*')">×</button>
+        <button onclick="calcPress('-')">−</button>
+
+        <button onclick="calcPress('7')">7</button>
+        <button onclick="calcPress('8')">8</button>
+        <button onclick="calcPress('9')">9</button>
+        <button onclick="calcPress('+')">+</button>
+
+        <button onclick="calcPress('4')">4</button>
+        <button onclick="calcPress('5')">5</button>
+        <button onclick="calcPress('6')">6</button>
+        <button onclick="calcResult()">=</button>
+
+        <button onclick="calcPress('1')">1</button>
+        <button onclick="calcPress('2')">2</button>
+        <button onclick="calcPress('3')">3</button>
+        <button onclick="calcPress('0')">0</button>
+
+        <button onclick="calcPress('.')">.</button>
+      </div>
+    `
+  },
+
+  files: {
+    title: "📁 File Explorer",
+    html: `
+      <h2>Quick access</h2>
+
+      <input id="fileSearch"
+        placeholder="Search folders..."
+        style="width:100%;padding:12px;margin-bottom:15px;"
+        oninput="filterFolders()">
+
+      <div id="folderList">
+        <div class="game-card">📁 Documents</div>
+        <div class="game-card">🖼️ Pictures</div>
+        <div class="game-card">🎮 Games</div>
+        <div class="game-card">📥 Downloads</div>
+      </div>
+
+      <p style="font-size:12px;color:gray;">
+        This is a simulated File Explorer.
+      </p>
+    `
+  },
+
+  settings: {
+    title: "⚙️ Settings",
+    html: `
+      <h2>Settings</h2>
+      <div class="game-card">
+        <h3>Personalization</h3>
+        <p>Change your desktop appearance.</p>
+        <button class="action-button"
+          onclick="toggleDarkMode()">
+          Toggle Dark Mode
+        </button>
+      </div>
+
+      <div class="game-card">
+        <h3>About</h3>
+        <p>MY GAMING SITE</p>
+        <p>Version 1.0</p>
+      </div>
+    `
+  }
+
+};
+
+function toggleStart() {
+  const menu = document.getElementById("startMenu");
+  menu.style.display =
+    menu.style.display === "block" ? "none" : "block";
+}
+
+function filterApps() {
+  const search = document.getElementById("startSearch")
+    .value.toLowerCase();
+
+  document.querySelectorAll(".app-button").forEach(button => {
+    button.style.display =
+      button.textContent.toLowerCase().includes(search)
+        ? "block" : "none";
+  });
+}
+
+function openApp(name) {
+  document.getElementById("startMenu").style.display = "none";
+
+  let existing = document.getElementById("win-" + name);
+
+  if (existing) {
+    existing.style.display = "flex";
+    focusWindow(existing);
+    return;
+  }
+
+  const app = appInfo[name];
+  if (!app) return;
+
+  const win = document.createElement("div");
+  win.className = "window";
+  win.id = "win-" + name;
+
+  win.innerHTML = `
+    <div class="titlebar" onmousedown="startDrag(event, '${name}')">
+      <span>${app.title}</span>
+
+      <div class="titlebar-buttons">
+        <button onclick="minimizeApp('${name}')">—</button>
+        <button onclick="maximizeApp('${name}')">□</button>
+        <button class="close-button"
+          onclick="closeApp('${name}')">✕</button>
+      </div>
+    </div>
+
+    <div class="window-content">
+      ${app.html}
+    </div>
+  `;
+
+  document.getElementById("windows").appendChild(win);
+
+  const taskButton = document.createElement("button");
+  taskButton.className = "task-button";
+  taskButton.id = "task-" + name;
+  taskButton.textContent = app.title.split(" ")[0];
+  taskButton.title = app.title;
+  taskButton.onclick = () => {
+    win.style.display = "flex";
+    focusWindow(win);
+  };
+
+  document.getElementById("taskbarApps").appendChild(taskButton);
+
+  focusWindow(win);
+
+  if (name === "notepad") {
+    document.getElementById("notes").value =
+      localStorage.getItem("myDesktopNotes") || "";
+  }
+}
+
+function focusWindow(win) {
+  topZ++;
+  win.style.zIndex = topZ;
+}
+
+function closeApp(name) {
+  const win = document.getElementById("win-" + name);
+  if (win) win.remove();
+
+  const task = document.getElementById("task-" + name);
+  if (task) task.remove();
+}
+
+function minimizeApp(name) {
+  const win = document.getElementById("win-" + name);
+  if (win) win.style.display = "none";
+}
+
+function maximizeApp(name) {
+  const win = document.getElementById("win-" + name);
+
+  if (!win) return;
+
+  if (win.dataset.maximized === "true") {
+    win.style.top = win.dataset.oldTop;
+    win.style.left = win.dataset.oldLeft;
+    win.style.width = win.dataset.oldWidth;
+    win.style.height = win.dataset.oldHeight;
+    win.dataset.maximized = "false";
+  } else {
+    win.dataset.oldTop = win.style.top || win.offsetTop + "px";
+    win.dataset.oldLeft = win.style.left || win.offsetLeft + "px";
+    win.dataset.oldWidth = win.style.width || win.offsetWidth + "px";
+    win.dataset.oldHeight = win.style.height || win.offsetHeight + "px";
+
+    win.style.top = "0";
+    win.style.left = "0";
+    win.style.width = "100vw";
+    win.style.height = "calc(100vh - 52px)";
+    win.dataset.maximized = "true";
+  }
+}
+
+let dragWindow = null;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+
+function startDrag(event, name) {
+  if (event.target.tagName === "BUTTON") return;
+
+  const win = document.getElementById("win-" + name);
+  if (!win || win.dataset.maximized === "true") return;
+
+  dragWindow = win;
+  dragOffsetX = event.clientX - win.offsetLeft;
+  dragOffsetY = event.clientY - win.offsetTop;
+
+  focusWindow(win);
+}
+
+document.addEventListener("mousemove", event => {
+  if (!dragWindow) return;
+
+  dragWindow.style.left =
+    Math.max(0, event.clientX - dragOffsetX) + "px";
+
+  dragWindow.style.top =
+    Math.max(0, event.clientY - dragOffsetY) + "px";
+});
+
+document.addEventListener("mouseup", () => {
+  dragWindow = null;
+});
+
+function fullScreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen?.();
+  } else {
+    document.exitFullscreen?.();
+  }
+}
+
+function saveNotes() {
+  const notes = document.getElementById("notes").value;
+  localStorage.setItem("myDesktopNotes", notes);
+
+  document.getElementById("saveStatus").textContent =
+    "Saved automatically!";
+}
+
+function clearNotes() {
+  document.getElementById("notes").value = "";
+  localStorage.removeItem("myDesktopNotes");
+  document.getElementById("saveStatus").textContent = "Notes cleared.";
+}
+
+function filterFolders() {
+  const search = document.getElementById("fileSearch")
+    .value.toLowerCase();
+
+  document.querySelectorAll("#folderList .game-card")
+    .forEach(folder => {
+      folder.style.display =
+        folder.textContent.toLowerCase().includes(search)
+          ? "block" : "none";
+    });
+}
+
+function toggleDarkMode() {
+  document.body.classList.toggle("dark-mode");
+}
+
+let score = 0;
+
+function gameClick() {
+  score++;
+  document.getElementById("gameScore").textContent =
+    "Score: " + score + " / 10";
+
+  if (score >= 10) {
+    document.getElementById("gameMessage").textContent =
+      "🎉 YOU WIN! Great job!";
+  }
+}
+
+function resetGame() {
+  score = 0;
+  document.getElementById("gameScore").textContent =
+    "Score: 0 / 10";
+  document.getElementById("gameMessage").textContent = "";
+}
+
+let calcExpression = "";
+
+function calcPress(value) {
+  const display = document.getElementById("calcDisplay");
+
+  if (calcExpression === "Error") calcExpression = "";
+
+  calcExpression += value;
+  display.value = calcExpression;
+}
+
+function calcClear() {
+  calcExpression = "";
+  document.getElementById("calcDisplay").value = "0";
+}
+
+function calcResult() {
+  const display = document.getElementById("calcDisplay");
+
+  try {
+    if (!/^[0-9+\-*/.() ]+$/.test(calcExpression)) {
+      throw new Error("Invalid");
+    }
+
+    const result = Function(
+      '"use strict"; return (' + calcExpression + ')'
+    )();
+
+    if (!Number.isFinite(result)) throw new Error("Invalid");
+
+    calcExpression = String(result);
+    display.value = calcExpression;
+  } catch {
+    calcExpression = "Error";
+    display.value = "Error";
+  }
+}
+
+function updateClock() {
+  const now = new Date();
+
+  document.getElementById("clock").innerHTML =
+    now.toLocaleTimeString([], {
+      hour: "numeric",
+      minute: "2-digit"
+    }) +
+    "<br>" +
+    now.toLocaleDateString();
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+</script>
+</body>
+</html>
